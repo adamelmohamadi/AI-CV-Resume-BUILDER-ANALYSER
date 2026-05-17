@@ -1,0 +1,278 @@
+{% extends 'cvapp/base.html' %}
+{% load custom_filters %}
+
+{% block title %}CV Builder Chatbot - Interactive CV Creation{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h2 class="mb-0"><i class="fas fa-robot"></i> CV Builder Chatbot</h2>
+                    <p class="mb-0 mt-2">Let's create your professional CV together!</p>
+                </div>
+                <div class="card-body">
+                    <!-- Chat Messages Container -->
+                    <div id="chat-messages" class="chat-messages mb-4" style="height: 400px; overflow-y: auto; border: 1px solid #dee2e6; border-radius: 0.375rem; padding: 1rem; background-color: #f8f9fa;">
+                        {% for message in messages %}
+                            <div class="message mb-3 {% if message.sender == 'user' %}text-end{% endif %}">
+                                <div class="message-bubble d-inline-block p-3 rounded {% if message.sender == 'bot' %}bg-primary text-white{% else %}bg-light text-dark{% endif %}" style="max-width: 80%;">
+                                    <div class="message-text">{{ message.text }}</div>
+                                    <small class="{% if message.sender == 'bot' %}text-light{% else %}text-muted{% endif %}">
+                                        {% if message.sender == 'bot' %}
+                                            <i class="fas fa-robot"></i> CV Assistant
+                                        {% else %}
+                                            <i class="fas fa-user"></i> You
+                                        {% endif %}
+                                    </small>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <!-- Error Banner -->
+                    {% if api_error %}
+                    {% if "wait" in api_error or "limit" in api_error %}
+                    <div class="animate__animated animate__fadeIn" style="background: #fff7ed; border: 2px solid #f97316; border-radius: 12px; padding: 1.2rem 1.5rem; margin-bottom: 1.5rem; display: flex; align-items: flex-start; gap: 1rem;">
+                        <span style="font-size: 1.8rem; color: #f97316;"><i class="fas fa-clock"></i></span>
+                        <div>
+                            <strong style="color: #c2410c; font-size: 1rem;">Daily AI limit reached</strong>
+                            <p style="color: #7c2d12; margin: 0.3rem 0 0; font-size: 0.9rem;">{{ api_error }}</p>
+                            <p style="color: #9a3412; margin: 0.5rem 0 0; font-size: 0.85rem;"><i class="fas fa-info-circle"></i> <em>Your CV data is safely saved. Refresh this page once the timer expires to continue.</em></p>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="animate__animated animate__shakeX" style="background: #fef2f2; border: 2px solid #ef4444; border-radius: 12px; padding: 1.2rem 1.5rem; margin-bottom: 1.5rem; display: flex; align-items: flex-start; gap: 1rem;">
+                        <span style="font-size: 1.8rem; color: #ef4444;"><i class="fas fa-exclamation-triangle"></i></span>
+                        <div>
+                            <strong style="color: #991b1b; font-size: 1rem;">AI Connection Issue</strong>
+                            <p style="color: #7f1d1d; margin: 0.3rem 0 0; font-size: 0.9rem;">{{ api_error }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endif %}
+
+                    {% if preview_cv %}
+                    {% with selected_style=selected_styling.style|default:"professional" selected_color=selected_styling.colors|default:"blue" %}
+                    {% with style_data=cv_styles|get_item:selected_style color_data=cv_colors|get_item:selected_color %}
+                    <div class="cv-preview mb-4 p-4 border rounded shadow-sm" style="background-color: {{ color_data.light_bg }}; border-color: {{ color_data.primary }} !important; border-width: 2px !important;">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h4 class="mb-0"><i class="fas fa-eye"></i> CV Preview</h4>
+                            <span class="badge" style="background-color: {{ color_data.primary }}">
+                                <i class="fas fa-magic"></i> {{ selected_style|title }} Style
+                            </span>
+                        </div>
+                        
+                        <div class="cv-content" style="max-height: 500px; overflow-y: auto; background-color: {{ color_data.light_bg|default:'white' }}; padding: 30px; border: 1px solid #ddd; font-family: {% if selected_style == 'creative' %}'Courier New', Courier, monospace{% elif selected_style == 'modern' %}'Times New Roman', Times, serif{% else %}'Helvetica Neue', Helvetica, Arial, sans-serif{% endif %};">
+                            <div class="cv-header mb-4" style="text-align: {% if selected_style == 'modern' %}center{% else %}left{% endif %};">
+                                <h2 class="mb-1" style="color: {{ color_data.primary }}; font-weight: bold; font-size: 2rem;">{{ preview_cv.name|default:"Your Name" }}</h2>
+                                <p class="text-muted mb-2">
+                                    {% if preview_cv.email %}{{ preview_cv.email }}{% endif %}
+                                    {% if preview_cv.phone %} | {{ preview_cv.phone }}{% endif %}
+                                </p>
+                                <div style="height: 3px; background-color: {{ color_data.primary }}; width: 100%; margin-top: 10px;"></div>
+                            </div>
+
+                            {% if preview_cv.summary %}
+                            <div class="cv-section mb-4" style="margin-top: 30px;">
+                                <h5 style="color: {{ color_data.primary }}; border-bottom: 2px solid {{ color_data.primary }}; padding-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; font-weight: bold;">Professional Summary</h5>
+                                <div class="summary-content" style="line-height: 1.6;">{{ preview_cv.summary|linebreaks }}</div>
+                            </div>
+                            {% endif %}
+
+                            {% if preview_cv.skills %}
+                            <div class="cv-section mb-4" style="margin-top: 30px;">
+                                <h5 style="color: {{ color_data.primary }}; border-bottom: 2px solid {{ color_data.primary }}; padding-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; font-weight: bold;">Skills & Expertise</h5>
+                                <div class="skills-content" style="line-height: 1.6; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;">
+                                    {% load custom_filters %}
+                                    {% for skill in preview_cv.skills|parse_items_as_list %}
+                                        <span style="background-color: {{ color_data.primary }}15; color: {{ color_data.primary }}; padding: 5px 12px; border-radius: 18px; font-size: 0.9rem; font-weight: 500; border: 1px solid {{ color_data.primary }}30;">
+                                            {{ skill }}
+                                        </span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endif %}
+
+                            {% if preview_cv.experience %}
+                            <div class="cv-section mb-4" style="margin-top: 30px;">
+                                <h5 style="color: {{ color_data.primary }}; border-bottom: 2px solid {{ color_data.primary }}; padding-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; font-weight: bold;">Professional Experience</h5>
+                                <div class="experience-content" style="line-height: 1.6;">{{ preview_cv.experience|linebreaks }}</div>
+                            </div>
+                            {% endif %}
+
+                            {% if preview_cv.education %}
+                            <div class="cv-section mb-4" style="margin-top: 30px;">
+                                <h5 style="color: {{ color_data.primary }}; border-bottom: 2px solid {{ color_data.primary }}; padding-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; font-weight: bold;">Education</h5>
+                                <div class="education-content" style="line-height: 1.6;">{{ preview_cv.education|linebreaks }}</div>
+                            </div>
+                            {% endif %}
+
+                            {% if preview_cv.certificates %}
+                            <div class="cv-section mb-4" style="margin-top: 30px;">
+                                <h5 style="color: {{ color_data.primary }}; border-bottom: 2px solid {{ color_data.primary }}; padding-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; font-weight: bold;">Certifications</h5>
+                                <div class="certificates-content" style="line-height: 1.6;">{{ preview_cv.certificates|linebreaks }}</div>
+                            </div>
+                            {% endif %}
+
+                            {% if preview_cv.languages %}
+                            <div class="cv-section mb-4">
+                                <h5 style="color: {{ color_data.primary }}; border-bottom: 2px solid {{ color_data.secondary }}; padding-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; font-weight: bold;">Languages</h5>
+                                <div class="languages-content" style="line-height: 1.6;">{{ preview_cv.languages|linebreaks }}</div>
+                            </div>
+                            {% endif %}
+
+                            {% if preview_cv.interests %}
+                            <div class="cv-section mb-4">
+                                <h5 style="color: {{ color_data.primary }}; border-bottom: 2px solid {{ color_data.secondary }}; padding-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; font-weight: bold;">Interests</h5>
+                                <div class="interests-content" style="line-height: 1.6; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;">
+                                    {% load custom_filters %}
+                                    {% for interest in preview_cv.interests|parse_items_as_list %}
+                                        <span style="background-color: {{ color_data.secondary }}15; color: {{ color_data.secondary }}; padding: 5px 12px; border-radius: 18px; font-size: 0.9rem; font-weight: 500; border: 1px solid {{ color_data.secondary }}30;">
+                                            {{ interest }}
+                                        </span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    {% endwith %}
+                    {% endwith %}
+
+
+                        <div class="preview-actions mt-3 text-center">
+                            <p class="mb-3 fw-bold">How does this look? You can approve it or request specific changes.</p>
+                            
+                            <!-- Approve Action -->
+                            <form method="post" class="d-inline mb-2">
+                                {% csrf_token %}
+                                <input type="hidden" name="preview_action" value="approve">
+                                <button type="submit" class="btn btn-success me-2">
+                                    <i class="fas fa-check"></i> Looks Good - Generate PDF
+                                </button>
+                            </form>
+
+                            <!-- Refine Action -->
+                            <form method="post" class="mt-3 p-3 border rounded bg-white">
+                                {% csrf_token %}
+                                <input type="hidden" name="preview_action" value="revise">
+                                <div class="input-group">
+                                    <input type="text" name="revision_text" class="form-control" placeholder="E.g.,  change color to red, change the style" required>
+                                    <button type="submit" class="btn btn-warning">
+                                        <i class="fas fa-edit"></i> Make Changes
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Chat Input Form -->
+                    <form method="post" id="chat-form" class="d-flex">
+                        {% csrf_token %}
+                        <input type="text"
+                               name="user_message"
+                               id="user-message"
+                               class="form-control me-2"
+                               placeholder="Type your response here..."
+                               autocomplete="off"
+                               required>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-paper-plane"></i> Send
+                        </button>
+                    </form>
+
+                    <!-- Progress Indicator -->
+                    <div class="mt-3">
+                        <small class="text-muted">
+                            {% if current_step == 0 %}
+                                Step 1/8: Full Name
+                            {% elif current_step == 1 %}
+                                Step 2/8: Email Address
+                            {% elif current_step == 2 %}
+                                Step 3/8: Phone Number
+                            {% elif current_step == 3 %}
+                                Step 4/8: Work Experience
+                            {% elif current_step == 4 %}
+                                Step 5/8: Skills & Expertise
+                            {% elif current_step == 5 %}
+                                Step 6/8: Education
+                            {% elif current_step == 6 %}
+                                Step 7/8: CV Style
+                            {% elif current_step == 7 %}
+                                Step 8/8: Color Scheme
+                            {% elif current_step == 8 %}
+                                Preview & Approval
+                            {% endif %}
+                        </small>
+                        <div class="progress mt-1" style="height: 5px;">
+                            <div class="progress-bar bg-success"
+                                 role="progressbar"
+                                 style="width: {{ progress_percentage }}%"
+                                 aria-valuenow="{{ progress_percentage }}"
+                                 aria-valuemin="0"
+                                 aria-valuemax="100"></div>
+                        </div>
+                    </div>
+
+                    <!-- Reset Button -->
+                    <div class="mt-3 text-center">
+                        <a href="{% url 'cv_builder_chatbot' %}?reset=true" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-redo"></i> Start Over
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.chat-messages {
+    scroll-behavior: smooth;
+}
+
+.message-bubble {
+    word-wrap: break-word;
+    position: relative;
+    transition: transform 0.2s ease;
+    animation: slideIn 0.3s ease-out;
+}
+
+.message-bubble:hover {
+    transform: scale(1.01);
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.message-bubble.bg-primary::after {
+    border-top: 10px solid #007bff;
+    left: 10px;
+}
+
+.message-bubble.bg-light::after {
+    border-top: 10px solid #f8f9fa;
+    right: 10px;
+}
+</style>
+
+<script>
+// Auto-scroll to bottom of chat
+document.addEventListener('DOMContentLoaded', function() {
+    const chatMessages = document.getElementById('chat-messages');
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    // Focus on input field
+    document.getElementById('user-message').focus();
+});
+
+// Auto-scroll after form submission (page reload)
+window.addEventListener('load', function() {
+    const chatMessages = document.getElementById('chat-messages');
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+});
+</script>
+{% endblock %}

@@ -1,0 +1,278 @@
+{% extends 'cvapp/base.html' %}
+
+{% block title %}CV Analysis Results - CV Builder{% endblock %}
+
+{% block extra_css %}
+<style>
+    .score-display {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 8px;
+        text-align: center;
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow-lg);
+    }
+    
+    .score-number {
+        font-size: 48px;
+        font-weight: 700;
+        margin: 1rem 0;
+        letter-spacing: -1px;
+    }
+    
+    .score-label {
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        opacity: 0.9;
+    }
+    
+    .score-bar-container {
+        width: 100%;
+        height: 12px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 6px;
+        overflow: hidden;
+        margin: 1.5rem 0;
+    }
+    
+    .score-bar {
+        height: 100%;
+        background: linear-gradient(90deg, var(--success) 0%, var(--warning) 50%, var(--danger) 100%);
+        border-radius: 6px;
+        transition: width 0.4s ease;
+    }
+    
+    .feedback-text {
+        font-size: 15px;
+        line-height: 1.6;
+        opacity: 0.95;
+        margin-top: 1rem;
+    }
+    
+    .feedback-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 1.5rem;
+        margin-top: 1.5rem;
+    }
+    
+    .feedback-card {
+        background: var(--gray-50);
+        padding: 1.5rem;
+        border-radius: 8px;
+        border-left: 4px solid var(--success);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    
+    .feedback-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+    
+    .feedback-card.experience {
+        border-left-color: var(--warning);
+    }
+    
+    .feedback-card.education {
+        border-left-color: var(--danger);
+    }
+    
+    .feedback-card.presentation {
+        border-left-color: var(--primary);
+    }
+    
+    .details-container {
+        max-width: 700px;
+        margin: 0 auto;
+    }
+    
+    .detail-row {
+        background: white;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        border-radius: 8px;
+        border-left: 4px solid var(--primary);
+        box-shadow: var(--shadow-md);
+    }
+    
+    .detail-label {
+        font-weight: 600;
+        font-size: 12px;
+        color: var(--primary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.5rem;
+    }
+    
+    .detail-value {
+        color: var(--gray-700);
+        font-size: 14px;
+        line-height: 1.6;
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+    
+    .actions-container {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 2rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="details-container">
+    <h1 style="text-align: center; margin-bottom: 1rem;">Analysis Complete</h1>
+    <p style="text-align: center; color: var(--gray-500); margin-bottom: 2rem;">Your CV has been analyzed and scored</p>
+    
+    <!-- Score Display -->
+    <div class="score-display">
+        <div class="score-label">Your CV Score</div>
+        <div class="score-number">{{ cv.score|floatformat:1 }}<span style="font-size: 24px; opacity: 0.8;">/100</span></div>
+        
+        <div class="score-bar-container">
+            <div class="score-bar" style="width: {{ cv.score }}%;"></div>
+        </div>
+        
+        <div class="feedback-text">
+            {% if cv.score >= 85 %}
+                <strong>Excellent!</strong> Your CV demonstrates strong qualifications and comprehensive content. You're well-positioned for success.
+            {% elif cv.score >= 70 %}
+                <strong>Good work!</strong> Your CV contains solid content. Consider adding more technical skills or detailed experience to reach excellence.
+            {% elif cv.score >= 55 %}
+                <strong>Room for improvement.</strong> Your CV would benefit from more specific details about skills, years of experience, and education level.
+            {% elif cv.score >= 40 %}
+                <strong>Needs improvement.</strong> Add more concrete examples, technical proficiencies, and detailed education information.
+            {% else %}
+                <strong>Incomplete.</strong> Add comprehensive information about your skills, experience, and education to increase your score.
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- CV Details -->
+    <div style="margin: 2rem 0;">
+        <h3 style="font-size: 16px; margin-bottom: 1.5rem; color: var(--gray-900);">Submitted Information</h3>
+        
+        <div class="detail-row">
+            <div class="detail-label">Full Name</div>
+            <div class="detail-value">{{ cv.name }}</div>
+        </div>
+        
+        <div class="detail-row">
+            <div class="detail-label">Email Address</div>
+            <div class="detail-value">{{ cv.email }}</div>
+        </div>
+        
+        <div class="detail-row">
+            <div class="detail-label">Skills</div>
+            <div class="detail-value">{{ cv.skills }}</div>
+        </div>
+        
+        <div class="detail-row">
+            <div class="detail-label">Professional Experience</div>
+            <div class="detail-value">{{ cv.experience }}</div>
+        </div>
+        
+        <div class="detail-row">
+            <div class="detail-label">Education</div>
+            <div class="detail-value">{{ cv.education }}</div>
+        </div>
+    </div>
+    
+    <!-- Detailed Feedback Section -->
+    {% if feedback_details %}
+    <div style="background: white; padding: 2rem; border-radius: 8px; margin: 2rem 0; box-shadow: var(--shadow-md);">
+        <h3 style="font-size: 18px; margin-bottom: 1.5rem; color: var(--gray-900); display: flex; align-items: center;">
+            <i class="fas fa-chart-pie" style="margin-right: 0.5rem; color: var(--primary);"></i>
+            Score Breakdown & Feedback
+        </h3>
+
+        <div class="feedback-cards">
+            <!-- Skills Section -->
+            <div class="feedback-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                    <strong style="font-size: 16px; color: var(--gray-900);">Skills</strong>
+                    <span style="font-size: 14px; color: var(--primary); font-weight: 600;">
+                        {{ feedback_details.skills.score }}/{{ feedback_details.skills.max_score }}
+                    </span>
+                </div>
+                <div style="font-size: 14px; color: var(--gray-600); line-height: 1.5;">
+                    {{ feedback_details.skills.feedback }}
+                </div>
+                <div style="margin-top: 1rem;">
+                    <div style="width: 100%; height: 6px; background: var(--gray-200); border-radius: 3px;">
+                        <div style="width: {{ feedback_details.skills.percentage }}%; height: 100%; background: var(--success); border-radius: 3px; transition: width 0.5s ease;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Experience Section -->
+            <div class="feedback-card experience">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                    <strong style="font-size: 16px; color: var(--gray-900);">Experience</strong>
+                    <span style="font-size: 14px; color: var(--primary); font-weight: 600;">
+                        {{ feedback_details.experience.score }}/{{ feedback_details.experience.max_score }}
+                    </span>
+                </div>
+                <div style="font-size: 14px; color: var(--gray-600); line-height: 1.5;">
+                    {{ feedback_details.experience.feedback }}
+                </div>
+                <div style="margin-top: 1rem;">
+                    <div style="width: 100%; height: 6px; background: var(--gray-200); border-radius: 3px;">
+                        <div style="width: {{ feedback_details.experience.percentage }}%; height: 100%; background: var(--warning); border-radius: 3px; transition: width 0.5s ease;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Education Section -->
+            <div class="feedback-card education">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                    <strong style="font-size: 16px; color: var(--gray-900);">Education</strong>
+                    <span style="font-size: 14px; color: var(--primary); font-weight: 600;">
+                        {{ feedback_details.education.score }}/{{ feedback_details.education.max_score }}
+                    </span>
+                </div>
+                <div style="font-size: 14px; color: var(--gray-600); line-height: 1.5;">
+                    {{ feedback_details.education.feedback }}
+                </div>
+                <div style="margin-top: 1rem;">
+                    <div style="width: 100%; height: 6px; background: var(--gray-200); border-radius: 3px;">
+                        <div style="width: {{ feedback_details.education.percentage }}%; height: 100%; background: var(--danger); border-radius: 3px; transition: width 0.5s ease;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Presentation Section -->
+            <div class="feedback-card presentation">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                    <strong style="font-size: 16px; color: var(--gray-900);">Presentation</strong>
+                    <span style="font-size: 14px; color: var(--primary); font-weight: 600;">
+                        {{ feedback_details.presentation.score }}/{{ feedback_details.presentation.max_score }}
+                    </span>
+                </div>
+                <div style="font-size: 14px; color: var(--gray-600); line-height: 1.5;">
+                    {{ feedback_details.presentation.feedback }}
+                </div>
+                <div style="margin-top: 1rem;">
+                    <div style="width: 100%; height: 6px; background: var(--gray-200); border-radius: 3px;">
+                        <div style="width: {{ feedback_details.presentation.percentage }}%; height: 100%; background: var(--primary); border-radius: 3px; transition: width 0.5s ease;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Action Buttons -->
+    <div class="actions-container">
+        <a href="{% url 'cv_analyzer_upload' %}" class="btn btn-primary" style="padding: 0.75rem 2rem; text-decoration: none;">Analyze Another CV</a>
+        <a href="{% url 'cv_generator' %}" class="btn btn-secondary" style="padding: 0.75rem 2rem; text-decoration: none;">View Tips</a>
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-primary" style="padding: 0.75rem 2rem; text-decoration: none;">Go to Dashboard</a>
+</div>
+{% endblock %}

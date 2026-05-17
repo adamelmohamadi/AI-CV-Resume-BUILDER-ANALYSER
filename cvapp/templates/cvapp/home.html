@@ -1,0 +1,74 @@
+{% extends 'cvapp/base.html' %}
+
+{% block title %}Home - CV Builder{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>Professional CV Scoring</h1>
+    <p>Analyze and improve your resume with our intelligent scoring system. Get instant feedback and actionable insights to boost your CV quality.</p>
+    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <a href="{% url 'cv_analyzer_upload' %}" class="btn btn-primary" style="font-size: 14px; padding: 0.75rem 2rem;">Analyze Your CV</a>
+        <a href="{% url 'cv_builder_chatbot' %}" class="btn btn-success" style="font-size: 14px; padding: 0.75rem 2rem;"><i class="fas fa-robot"></i> Build CV with AI Chat</a>
+        <a href="{% url 'cv_generator' %}" class="btn btn-outline-primary" style="font-size: 14px; padding: 0.75rem 2rem;">View Tips</a>
+    </div>
+</div>
+
+<div style="margin-top: 3rem;">
+    <h2 style="text-align: center; margin-bottom: 2rem;">Key Features</h2>
+    <div class="row">
+        <div class="col">
+            <div class="card">
+                <div class="card-body" style="text-align: center;">
+                    <h3 style="color: var(--primary); margin-bottom: 0.5rem;">Advanced Analysis</h3>
+                    <p style="color: var(--gray-500); margin-bottom: 0;">Our AI-powered algorithm analyzes your CV across multiple dimensions including skills, experience, education, and presentation quality.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card">
+                <div class="card-body" style="text-align: center;">
+                    <h3 style="color: var(--primary); margin-bottom: 0.5rem;">AI Chat Builder</h3>
+                    <p style="color: var(--gray-500); margin-bottom: 0;">Build your professional CV interactively with our AI chatbot. Answer simple questions and get a polished CV ready in minutes.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card">
+                <div class="card-body" style="text-align: center;">
+                    <h3 style="color: var(--primary); margin-bottom: 0.5rem;">Instant Scoring</h3>
+                    <p style="color: var(--gray-500); margin-bottom: 0;">Get your CV score instantly with a detailed breakdown. Understand exactly how your CV stacks up and what areas need improvement.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card">
+                <div class="card-body" style="text-align: center;">
+                    <h3 style="color: var(--primary); margin-bottom: 0.5rem;">Smart Feedback</h3>
+                    <p style="color: var(--gray-500); margin-bottom: 0;">Receive personalized recommendations based on your score. Learn best practices to enhance your CV and increase your chances.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div style="margin-top: 4rem; padding: 3rem; background: white; border-radius: 8px; box-shadow: var(--shadow-md);">
+    <h2 style="text-align: center; margin-bottom: 1rem;">How It Works</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; margin-top: 2rem;">
+        <div style="text-align: center;">
+            <div style="width: 60px; height: 60px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; margin: 0 auto 1rem;">1</div>
+            <h3 style="font-size: 16px; margin-bottom: 0.5rem;">Fill Your Info</h3>
+            <p style="font-size: 14px; color: var(--gray-500);">Enter your name, email, skills, experience, and education.</p>
+        </div>
+        <div style="text-align: center;">
+            <div style="width: 60px; height: 60px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; margin: 0 auto 1rem;">2</div>
+            <h3 style="font-size: 16px; margin-bottom: 0.5rem;">AI Analysis</h3>
+            <p style="font-size: 14px; color: var(--gray-500);">Our algorithm analyzes your CV comprehensively.</p>
+        </div>
+        <div style="text-align: center;">
+            <div style="width: 60px; height: 60px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; margin: 0 auto 1rem;">3</div>
+            <h3 style="font-size: 16px; margin-bottom: 0.5rem;">Get Results</h3>
+            <p style="font-size: 14px; color: var(--gray-500);">Receive your score and detailed feedback immediately.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

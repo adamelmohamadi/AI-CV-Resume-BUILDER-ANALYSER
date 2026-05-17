@@ -1,0 +1,448 @@
+{% extends 'cvapp/base.html' %}
+
+{% block title %}CV Tips Generator - Improve Your Resume{% endblock %}
+
+{% block extra_css %}
+<style>
+    .tips-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .tip-item {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        box-shadow: var(--shadow-md);
+        border-left: 4px solid var(--primary);
+        transition: all 0.3s ease;
+    }
+    
+    .tip-item:hover {
+        box-shadow: var(--shadow-lg);
+        transform: translateY(-2px);
+    }
+    
+    .tip-item h4 {
+        color: var(--primary);
+        margin-bottom: 0.75rem;
+        font-size: 15px;
+        font-weight: 600;
+    }
+    
+    .tip-item p {
+        color: var(--gray-600);
+        font-size: 13px;
+        line-height: 1.6;
+        margin-bottom: 0;
+    }
+    
+    .tips-section {
+        margin-bottom: 3rem;
+    }
+    
+    .tips-section h3 {
+        color: var(--gray-900);
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid var(--gray-200);
+        font-size: 18px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: 0 auto;">
+    <h1 style="text-align: center; margin-bottom: 1rem;">CV Tips & Best Practices</h1>
+    <p style="text-align: center; color: var(--gray-500); margin-bottom: 2rem;">Expert recommendations to create a standout CV</p>
+    
+    <!-- Skills Section -->
+    <div class="tips-section">
+        <h3>Skills Section</h3>
+        <div class="tips-grid">
+            <div class="tip-item">
+                <h4>Be Specific</h4>
+                <p>List specific technical skills like Python, React, Django, AWS instead of generic terms like "programming" or "web development".</p>
+            </div>
+            <div class="tip-item">
+                <h4>Mix Hard & Soft Skills</h4>
+                <p>Include both technical skills (Python, SQL) and soft skills (leadership, communication, teamwork) to showcase versatility.</p>
+            </div>
+            <div class="tip-item">
+                <h4>Prioritize by Relevance</h4>
+                <p>List your most relevant and strongest skills at the top. Order them by importance to the position you're targeting.</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Experience Section -->
+    <div class="tips-section">
+        <h3>Experience Section</h3>
+        <div class="tips-grid">
+            <div class="tip-item">
+                <h4>Use Action Verbs</h4>
+                <p>Start descriptions with strong action verbs like Developed, Designed, Led, Managed, Implemented, Optimized instead of passive language.</p>
+            </div>
+            <div class="tip-item">
+                <h4>Highlight Achievements</h4>
+                <p>Focus on measurable achievements and impact. Use numbers when possible: "Increased sales by 25%" or "Reduced loading time by 40%".</p>
+            </div>
+            <div class="tip-item">
+                <h4>Include Timeline</h4>
+                <p>Always mention duration (years or months) for each position. This helps recruiters understand your career progression.</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Education Section -->
+    <div class="tips-section">
+        <h3>Education Section</h3>
+        <div class="tips-grid">
+            <div class="tip-item">
+                <h4>Specify Degree Level</h4>
+                <p>Clearly state your qualification: Bachelor's, Master's, PhD, Diploma, etc. Include field of study and major/specialization.</p>
+            </div>
+            <div class="tip-item">
+                <h4>List Institution Details</h4>
+                <p>Include university/college name, location, and graduation year. For recent graduates, GPA can be included if strong.</p>
+            </div>
+            <div class="tip-item">
+                <h4>Relevant Coursework Optional</h4>
+                <p>If transitioning careers, mention relevant coursework or certifications that support your target role.</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- General Best Practices -->
+    <div class="tips-section">
+        <h3>General Best Practices</h3>
+        <div class="tips-grid">
+            <div class="tip-item">
+                <h4>Professional Contact Info</h4>
+                <p>Use a professional email address. Include phone number and LinkedIn profile if available. Keep it current and easy to find.</p>
+            </div>
+            <div class="tip-item">
+                <h4>Consistent Formatting</h4>
+                <p>Use consistent fonts, sizes, spacing, and date formats throughout. Make it easy to scan and professional looking.</p>
+            </div>
+            <div class="tip-item">
+                <h4>Concise & Relevant</h4>
+                <p>Keep descriptions concise but informative. Aim for 1-2 lines per job description. Tailor content to the position.</p>
+            </div>
+            <div class="tip-item">
+                <h4>Proofread Carefully</h4>
+                <p>Check for spelling and grammar errors. Ask someone else to review. Typos and errors hurt your credibility.</p>
+            </div>
+            <div class="tip-item">
+                <h4>ATS Optimization</h4>
+                <p>Use standard formatting and keywords. Avoid tables, graphics, and unusual fonts that ATS scanners may not read properly.</p>
+            </div>
+            <div class="tip-item">
+                <h4>Length Guidelines</h4>
+                <p>For entry-level: 1 page. For experienced professionals: 1-2 pages. Keep it focused on relevant experience.</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Call to Action -->
+    <div style="text-align: center; padding: 2rem; background: var(--gray-50); border-radius: 8px; margin-top: 3rem;">
+        <h3 style="margin-bottom: 1rem;">Ready to Analyze Your CV?</h3>
+        <p style="color: var(--gray-500); margin-bottom: 1.5rem;">Use our CV Builder to get a score and personalized recommendations for your resume.</p>
+        <a href="{% url 'cv_analyzer_upload' %}" class="btn btn-primary" style="padding: 0.75rem 2rem;">Analyze Now</a>
+    </div>
+</div>
+{% endblock %}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0a0e27;
+            --primary-dark: #1a1a2e;
+            --primary-darker: #16213e;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+        
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-weight: 700;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 50%, var(--primary-darker) 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            color: #1f2937;
+        }
+        
+        .navbar {
+            background: rgba(10, 14, 39, 0.95) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 40px;
+        }
+        
+        .navbar-brand {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: white !important;
+        }
+        
+        .navbar-nav .nav-link {
+            color: rgba(255, 255, 255, 0.8) !important;
+            font-weight: 500;
+            margin-left: 20px;
+            transition: color 0.3s;
+        }
+        
+        .navbar-nav .nav-link:hover {
+            color: white !important;
+        }
+        
+        .container {
+            max-width: 900px;
+        }
+        
+        .card {
+            background: white;
+            border: none;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            margin-bottom: 24px;
+        }
+        
+        .card-body {
+            padding: 40px;
+        }
+        
+        .page-title {
+            color: white;
+            font-size: 36px;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+        
+        .page-subtitle {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 16px;
+            text-align: center;
+            margin-bottom: 40px;
+            opacity: 0.9;
+        }
+        
+        .tip-card {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(245, 158, 11, 0.1) 100%);
+            border-left: 4px solid var(--success);
+            padding: 24px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+        
+        .tip-card:hover {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(245, 158, 11, 0.15) 100%);
+            transform: translateX(8px);
+        }
+        
+        .tip-title {
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 8px;
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 18px;
+        }
+        
+        .tip-description {
+            color: #374151;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+        
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+        
+        .action-buttons {
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            transition: all 0.3s;
+            border: none;
+            text-decoration: none;
+            display: inline-block;
+            margin: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-darker) 100%);
+            box-shadow: 0 8px 20px rgba(10, 14, 39, 0.4);
+            transform: translateY(-2px);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background-color: #e5e7eb;
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #d1d5db;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            color: var(--primary);
+        }
+        
+        .section-title {
+            color: var(--primary);
+            font-size: 22px;
+            margin: 30px 0 20px 0;
+            font-weight: 700;
+        }
+        
+        @media (max-width: 768px) {
+            .card-body {
+                padding: 24px;
+            }
+            
+            .page-title {
+                font-size: 28px;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid" style="padding: 0 20px;">
+            <a class="navbar-brand" href="/">CV Builder</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <div class="navbar-nav ms-auto">
+                    <a class="nav-link" href="/">Home</a>
+                    <a class="nav-link" href="{% url 'cv_analyzer_upload' %}">Analyze</a>
+                    <a class="nav-link" href="{% url 'cv_generator' %}">Generator</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <h1 class="page-title">CV Tips Generator</h1>
+        <p class="page-subtitle">Improve your CV with our expert recommendations</p>
+        
+        <div class="card">
+            <div class="card-body">
+                <h2 class="section-title">Skills Section Tips</h2>
+                <div class="tips-grid">
+                    <div class="tip-card">
+                        <div class="tip-title">Be Specific</div>
+                        <div class="tip-description">List specific technical skills like Python, React, Django instead of generic terms.</div>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <div class="tip-title">Include Soft Skills</div>
+                        <div class="tip-description">Add soft skills like leadership, communication, teamwork to showcase versatility.</div>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <div class="tip-title">Prioritize Skills</div>
+                        <div class="tip-description">List your most relevant and strongest skills at the top of the section.</div>
+                    </div>
+                </div>
+                
+                <h2 class="section-title">Experience Section Tips</h2>
+                <div class="tips-grid">
+                    <div class="tip-card">
+                        <div class="tip-title">Use Action Verbs</div>
+                        <div class="tip-description">Start with strong action verbs like Developed, Managed, Led, Implemented.</div>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <div class="tip-title">Include Achievements</div>
+                        <div class="tip-description">Highlight measurable achievements and impact in each position.</div>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <div class="tip-title">Specify Duration</div>
+                        <div class="tip-description">Always mention years of experience at each position or company.</div>
+                    </div>
+                </div>
+                
+                <h2 class="section-title">Education Section Tips</h2>
+                <div class="tips-grid">
+                    <div class="tip-card">
+                        <div class="tip-title">Mention Degree</div>
+                        <div class="tip-description">Clearly state your degree level: Bachelor, Master, PhD, etc.</div>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <div class="tip-title">List Institution</div>
+                        <div class="tip-description">Include the university or college name and graduation year.</div>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <div class="tip-title">Relevant Specializations</div>
+                        <div class="tip-description">Mention specializations or concentrations if relevant to your target role.</div>
+                    </div>
+                </div>
+                
+                <h2 class="section-title">General Tips</h2>
+                <div class="tips-grid">
+                    <div class="tip-card">
+                        <div class="tip-title">Clear Contact Info</div>
+                        <div class="tip-description">Ensure your name and email are clearly visible and professional.</div>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <div class="tip-title">Consistency</div>
+                        <div class="tip-description">Use consistent formatting and date formats throughout your CV.</div>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <div class="tip-title">Conciseness</div>
+                        <div class="tip-description">Keep descriptions concise but informative for easy scanning.</div>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <a href="{% url 'cv_analyzer_upload' %}" class="btn btn-primary">Analyze Your CV Now</a>
+                    <a href="/" class="btn btn-secondary">Back to Home</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

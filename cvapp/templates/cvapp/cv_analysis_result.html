@@ -1,0 +1,171 @@
+{% extends 'cvapp/base.html' %}
+
+{% block title %}CV Analysis Results{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h2 class="mb-0"><i class="fas fa-chart-bar"></i> CV Analysis Results</h2>
+                </div>
+                <div class="card-body">
+                    <!-- Score Display -->
+                    <div class="text-center mb-4">
+                        <div class="score-circle mx-auto mb-3" style="width: 150px; height: 150px; border-radius: 50%; background: conic-gradient(#28a745 {{ score }}%, #dc3545 {{ score }}% 100%); display: flex; align-items: center; justify-content: center;">
+                            <div style="background: white; width: 120px; height: 120px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                                <div style="font-size: 2rem; font-weight: bold; color: #28a745;">{{ score }}</div>
+                                <div style="font-size: 0.8rem; color: #666;">out of 100</div>
+                            </div>
+                        </div>
+                        <h4>CV Quality Score</h4>
+                    </div>
+
+                    <!-- Feedback Section -->
+                    {% if feedback %}
+                    <div class="mb-4">
+                        <h5 class="text-primary"><i class="fas fa-comments"></i> AI Feedback</h5>
+                        <div class="card">
+                            <div class="card-body">
+                                <div style="white-space: pre-wrap; font-family: inherit; line-height: 1.6; color: #333;">{{ feedback }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Extracted Text Summary -->
+                    <div class="mb-4">
+                        <h5 class="text-info"><i class="fas fa-file-alt"></i> Extracted Content Preview</h5>
+                        <div class="card">
+                            <div class="card-body" style="max-height: 200px; overflow-y: auto;">
+                                <pre style="white-space: pre-wrap; font-family: inherit; font-size: 0.9rem; border: none; background: none; padding: 0;">{{ extracted_text }}</pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Feedback Section -->
+                    {% if feedback_details %}
+                    <div class="mb-4">
+                        <h5 class="text-primary"><i class="fas fa-chart-pie"></i> Score Breakdown</h5>
+                        <div class="row">
+                            <div class="row justify-content-center">
+                                <div class="card border-success">
+                                    <div class="card-header bg-success text-white">
+                                        <strong>Skills: {{ feedback_details.skills.score }}/{{ feedback_details.skills.max_score }}</strong>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="card-text small">{{ feedback_details.skills.feedback }}</p>
+                                        <div class="progress" style="height: 8px;">
+                                            <div class="progress-bar bg-success" role="progressbar"
+                                                 style="width: {{ feedback_details.skills.percentage }}%"
+                                                 aria-valuenow="{{ feedback_details.skills.score }}"
+                                                 aria-valuemin="0" aria-valuemax="{{ feedback_details.skills.max_score }}"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row justify-content-center">
+                                <div class="card border-warning">
+                                    <div class="card-header bg-warning text-white">
+                                        <strong>Experience: {{ feedback_details.experience.score }}/{{ feedback_details.experience.max_score }}</strong>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="card-text small">{{ feedback_details.experience.feedback }}</p>
+                                        <div class="progress" style="height: 8px;">
+                                            <div class="progress-bar bg-warning" role="progressbar"
+                                                 style="width: {{ feedback_details.experience.percentage }}%"
+                                                 aria-valuenow="{{ feedback_details.experience.score }}"
+                                                 aria-valuemin="0" aria-valuemax="{{ feedback_details.experience.max_score }}"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row justify-content-center">
+                                <div class="card border-danger">
+                                    <div class="card-header bg-danger text-white">
+                                        <strong>Education: {{ feedback_details.education.score }}/{{ feedback_details.education.max_score }}</strong>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="card-text small">{{ feedback_details.education.feedback }}</p>
+                                        <div class="progress" style="height: 8px;">
+                                            <div class="progress-bar bg-danger" role="progressbar"
+                                                 style="width: {{ feedback_details.education.percentage }}%"
+                                                 aria-valuenow="{{ feedback_details.education.score }}"
+                                                 aria-valuemin="0" aria-valuemax="{{ feedback_details.education.max_score }}"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row justify-content-center">
+                                <div class="card border-primary">
+                                    <div class="card-header bg-primary text-white">
+                                        <strong>Presentation: {{ feedback_details.presentation.score }}/{{ feedback_details.presentation.max_score }}</strong>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="card-text small">{{ feedback_details.presentation.feedback }}</p>
+                                        <div class="progress" style="height: 8px;">
+                                            <div class="progress-bar bg-primary" role="progressbar"
+                                                 style="width: {{ feedback_details.presentation.percentage }}%"
+                                                 aria-valuenow="{{ feedback_details.presentation.score }}"
+                                                 aria-valuemin="0" aria-valuemax="{{ feedback_details.presentation.max_score }}"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Parsed Components -->
+                    {% if cv_components %}
+                    <div class="mb-4">
+                        <h5 class="text-warning"><i class="fas fa-cogs"></i> Parsed CV Components</h5>
+                        <div class="row">
+                            {% for key, value in cv_components.items %}
+                            {% if value %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-header">
+                                        <strong>{{ key|title }}</strong>
+                                    </div>
+                                    <div class="card-body" style="max-height: 150px; overflow-y: auto;">
+                                        <p class="mb-0" style="font-size: 0.9rem;">{{ value|truncatechars:200 }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Actions -->
+                    <div class="text-center mt-4" style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                        <a href="{% url 'cv_analyzer_upload' %}" class="btn btn-outline-info">
+                            <i class="fas fa-upload"></i> Analyze Another
+                        </a>
+                        <a href="{% url 'dashboard' %}" class="btn btn-primary">
+                            <i class="fas fa-user-circle"></i> Go to My Space
+                        </a>
+                        {% if cv %}
+                        <a href="{% url 'download_saved_cv' cv.id %}" class="btn btn-success">
+                            <i class="fas fa-file-pdf"></i> Download PDF
+                        </a>
+                        <a href="{% url 'edit_cv' cv.id %}" class="btn btn-secondary">
+                            <i class="fas fa-edit"></i> Modify CV
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.score-circle {
+    position: relative;
+}
+</style>
+{% endblock %}

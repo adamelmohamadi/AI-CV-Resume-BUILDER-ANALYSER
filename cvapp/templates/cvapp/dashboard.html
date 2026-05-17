@@ -1,0 +1,320 @@
+{% extends 'cvapp/base.html' %}
+
+{% block title %}{{ request.user.username }}'s Space - CV Builder{% endblock %}
+
+{% block extra_css %}
+
+<style>
+    .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        box-shadow: var(--shadow-md);
+        border-top: 3px solid var(--primary);
+        transition: all 0.3s ease;
+    }
+    
+    .stat-card:hover {
+        box-shadow: var(--shadow-lg);
+        transform: translateY(-2px);
+    }
+    
+    .stat-value {
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-label {
+        font-size: 13px;
+        color: var(--gray-500);
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .stat-change {
+        font-size: 12px;
+        margin-top: 0.75rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--gray-200);
+    }
+    
+    .stat-change.positive {
+        color: var(--success);
+    }
+    
+    .stat-change.negative {
+        color: var(--danger);
+    }
+    
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .table-responsive {
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: var(--shadow-md);
+    }
+    
+    .table {
+        margin-bottom: 0;
+    }
+    
+    .table thead {
+        background-color: var(--gray-50);
+        border-bottom: 2px solid var(--gray-200);
+    }
+    
+    .table th {
+        color: var(--gray-900);
+        font-weight: 600;
+        padding: 1rem;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .table td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--gray-200);
+        vertical-align: middle;
+    }
+    
+    .table tbody tr:hover {
+        background-color: var(--gray-50);
+    }
+    
+    .badge-score {
+        display: inline-block;
+        padding: 0.35rem 0.75rem;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    
+    .badge-score.excellent {
+        background-color: rgba(16, 185, 129, 0.1);
+        color: var(--success);
+    }
+    
+    .badge-score.good {
+        background-color: rgba(59, 130, 246, 0.1);
+        color: var(--primary-light);
+    }
+    
+    .badge-score.fair {
+        background-color: rgba(245, 158, 11, 0.1);
+        color: var(--warning);
+    }
+    
+    .badge-score.poor {
+        background-color: rgba(239, 68, 68, 0.1);
+        color: var(--danger);
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1.5rem;
+        color: var(--gray-500);
+    }
+    
+    .empty-state h3 {
+        color: var(--gray-700);
+        margin-bottom: 0.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 1200px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h1 style="margin-bottom: 0;">Hello, {{ request.user.get_full_name|default:request.user.username }}!</h1>
+        <form action="{% url 'logout' %}" method="post" style="margin: 0;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger" style="padding: 0.5rem 1rem;">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </form>
+    </div>
+    <p style="color: var(--gray-500); margin-bottom: 2rem;">Overview of your CV analyses and performance metrics</p>
+    
+    <!-- Summary Stats -->
+    <div class="dashboard-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ total_cvs }}</div>
+            <div class="stat-label">Total CVs Created</div>
+            <div class="stat-change">{{ total_cvs }} analyses completed</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-value">{{ average_score|floatformat:1 }}</div>
+            <div class="stat-label">Average Score</div>
+            <div class="stat-change">Across all submissions</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-value">{{ highest_score|floatformat:1 }}</div>
+            <div class="stat-label">Highest Score</div>
+            <div class="stat-change">Best performing CV</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-value">{{ above_80_percent|floatformat:0 }}%</div>
+            <div class="stat-label">Scores Above 80</div>
+            <div class="stat-change">{{ excellent_count }} excellent results</div>
+        </div>
+    </div>
+    
+    <!-- Recent CVs Section -->
+    <div style="background: white; border-radius: 8px; box-shadow: var(--shadow-md); padding: 2rem;">
+        <h3 style="margin-bottom: 1.5rem; color: var(--gray-900);">Your Recent CVs</h3>
+        
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th style="width: 30%;">Name</th>
+                        <th style="width: 25%;">Email</th>
+                        <th style="width: 15%;">Score</th>
+                        <th style="width: 15%;">Date</th>
+                        <th style="width: 15%; text-align: center;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cv in recent_cvs %}
+                    <tr>
+                        <td><strong>{{ cv.name }}</strong></td>
+                        <td>{{ cv.email }}</td>
+                        <td>
+                            <span class="badge-score {% if cv.score == None %}bg-light text-muted{% elif cv.score >= 80 %}excellent{% elif cv.score >= 60 %}good{% elif cv.score >= 40 %}fair{% else %}poor{% endif %}">
+                                {% if cv.score == None %}Pending{% else %}{{ cv.score|floatformat:1 }}{% endif %}
+                            </span>
+                        </td>
+                        <td>{{ cv.created_at|date:"M d, Y" }}</td>
+                        <td style="text-align: center;">
+                            <div style="display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap;">
+                                <a href="{% url 'view_cv' cv.id %}" class="btn btn-sm btn-outline-info" style="display: flex; align-items: center; gap: 4px;" title="View">
+                                    <i class="fas fa-eye"></i> <span style="font-size: 11px; font-weight: 600;">View</span>
+                                </a>
+                                <a href="{% url 'cv_analyzer_upload' %}?cv_id={{ cv.id }}" class="btn btn-sm btn-outline-success" style="display: flex; align-items: center; gap: 4px;" title="Re-analyze">
+                                    <i class="fas fa-sync-alt"></i> <span style="font-size: 11px; font-weight: 600;">Analyze</span>
+                                </a>
+                                <a href="{% url 'edit_cv' cv.id %}" class="btn btn-sm btn-outline-secondary" style="display: flex; align-items: center; gap: 4px;" title="Modify">
+                                    <i class="fas fa-edit"></i> <span style="font-size: 11px; font-weight: 600;">Modify</span>
+                                </a>
+                                <a href="{% url 'download_saved_cv' cv.id %}" class="btn btn-sm btn-outline-primary" style="display: flex; align-items: center; gap: 4px;" title="Download PDF">
+                                    <i class="fas fa-download"></i> <span style="font-size: 11px; font-weight: 600;">Download</span>
+                                </a>
+                                <a href="{% url 'delete_cv' cv.id %}" class="btn btn-sm btn-outline-danger" style="display: flex; align-items: center; gap: 4px;" title="Delete">
+                                    <i class="fas fa-trash"></i> <span style="font-size: 11px; font-weight: 600;">Delete</span>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5">
+                            <div class="empty-state">
+                                <h3>No CVs analyzed yet</h3>
+                                <p>Start analyzing your CV to see results here</p>
+                                <a href="{% url 'cv_analyzer_upload' %}" class="btn btn-primary" style="margin-top: 1rem; padding: 0.625rem 1.5rem;">Analyze Your CV</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Score Distribution -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-top: 2rem;">
+        <div style="background: white; border-radius: 8px; box-shadow: var(--shadow-md); padding: 2rem;">
+            <h3 style="margin-bottom: 1.5rem; color: var(--gray-900);">Score Distribution</h3>
+            
+            <div style="display: space-between;">
+                <div style="margin-bottom: 1rem;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span style="font-size: 13px; font-weight: 600; color: var(--gray-700);">Excellent (80+)</span>
+                        <span style="font-size: 13px; color: var(--success); font-weight: 600;">{{ excellent_percent|floatformat:0 }}%</span>
+                    </div>
+                    <div style="width: 100%; height: 8px; background: var(--gray-200); border-radius: 4px; overflow: hidden;">
+                        <div style="height: 100%; width: {{ excellent_percent }}%; background: var(--success); border-radius: 4px;"></div>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 1rem;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span style="font-size: 13px; font-weight: 600; color: var(--gray-700);">Good (60-79)</span>
+                        <span style="font-size: 13px; color: var(--primary-light); font-weight: 600;">{{ good_percent|floatformat:0 }}%</span>
+                    </div>
+                    <div style="width: 100%; height: 8px; background: var(--gray-200); border-radius: 4px; overflow: hidden;">
+                        <div style="height: 100%; width: {{ good_percent }}%; background: var(--primary-light); border-radius: 4px;"></div>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 1rem;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span style="font-size: 13px; font-weight: 600; color: var(--gray-700);">Fair (40-59)</span>
+                        <span style="font-size: 13px; color: var(--warning); font-weight: 600;">{{ fair_percent|floatformat:0 }}%</span>
+                    </div>
+                    <div style="width: 100%; height: 8px; background: var(--gray-200); border-radius: 4px; overflow: hidden;">
+                        <div style="height: 100%; width: {{ fair_percent }}%; background: var(--warning); border-radius: 4px;"></div>
+                    </div>
+                </div>
+                
+                <div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span style="font-size: 13px; font-weight: 600; color: var(--gray-700);">Needs Work (0-39)</span>
+                        <span style="font-size: 13px; color: var(--danger); font-weight: 600;">{{ poor_percent|floatformat:0 }}%</span>
+                    </div>
+                    <div style="width: 100%; height: 8px; background: var(--gray-200); border-radius: 4px; overflow: hidden;">
+                        <div style="height: 100%; width: {{ poor_percent }}%; background: var(--danger); border-radius: 4px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div style="background: white; border-radius: 8px; box-shadow: var(--shadow-md); padding: 2rem;">
+            <h3 style="margin-bottom: 1.5rem; color: var(--gray-900);">Quick Actions</h3>
+            
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                <a href="{% url 'cv_analyzer_upload' %}" class="btn btn-primary" style="width: 100%; text-align: center; padding: 0.75rem 1rem; text-decoration: none;">
+                    Analyze New CV
+                </a>
+                <a href="{% url 'cv_generator' %}" class="btn btn-secondary" style="width: 100%; text-align: center; padding: 0.75rem 1rem; text-decoration: none;">
+                    View Tips & Guides
+                </a>
+                <a href="{% url 'home' %}" class="btn btn-outline-primary" style="width: 100%; text-align: center; padding: 0.75rem 1rem; text-decoration: none;">
+                    Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Information Cards -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-top: 2rem;">
+        <div style="background: var(--gray-50); border-radius: 8px; padding: 1.5rem; border-left: 4px solid var(--primary);">
+            <h4 style="color: var(--primary); margin-bottom: 0.5rem;">Scoring Criteria</h4>
+            <p style="font-size: 13px; color: var(--gray-600); line-height: 1.6; margin-bottom: 0;">Our AI analyzes your CV based on skills expertise, professional experience, educational background, and presentation quality.</p>
+        </div>
+        
+        <div style="background: var(--gray-50); border-radius: 8px; padding: 1.5rem; border-left: 4px solid var(--primary);">
+            <h4 style="color: var(--primary); margin-bottom: 0.5rem;">Improve Your Score</h4>
+            <p style="font-size: 13px; color: var(--gray-600); line-height: 1.6; margin-bottom: 0;">Check the Tips & Guides section for expert recommendations on how to improve your CV score and make it more competitive.</p>
+        </div>
+        
+        <div style="background: var(--gray-50); border-radius: 8px; padding: 1.5rem; border-left: 4px solid var(--primary);">
+            <h4 style="color: var(--primary); margin-bottom: 0.5rem;">Track Progress</h4>
+            <p style="font-size: 13px; color: var(--gray-600); line-height: 1.6; margin-bottom: 0;">Analyze multiple CV versions and track how your improvements affect your score over time.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

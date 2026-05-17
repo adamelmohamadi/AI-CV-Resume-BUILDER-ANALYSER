@@ -1,0 +1,16 @@
+{% extends 'cvapp/base.html' %}
+
+{% block content %}
+<div style="max-width: 400px; margin: 50px auto;">
+    <h2>Connexion</h2>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <button type="submit" class="btn btn-primary">
+            Se connecter
+        </button>
+    </form>
+</div>
+{% endblock %}

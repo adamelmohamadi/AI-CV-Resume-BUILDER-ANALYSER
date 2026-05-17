@@ -1,0 +1,84 @@
+{% extends 'cvapp/base.html' %}
+
+{% block title %}Login - CV Builder{% endblock %}
+
+{% block content %}
+<div style="min-height: 80vh; display: flex; align-items: center; justify-content: center; padding: 2rem; background: radial-gradient(circle at top right, rgba(59, 130, 246, 0.1), transparent), radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.1), transparent);">
+    <div style="width: 100%; max-width: 450px; background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(10px); border-radius: 20px; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1); border: 1px solid rgba(255, 255, 255, 0.5); padding: 3rem; animation: fadeIn 0.8s ease-out;">
+        <div style="text-align: center; margin-bottom: 2.5rem;">
+            <div style="width: 70px; height: 70px; background: linear-gradient(135deg, var(--primary), var(--primary-light)); border-radius: 15px; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; box-shadow: 0 8px 15px rgba(59, 130, 246, 0.3);">
+                <i class="fas fa-lock" style="font-size: 30px; color: white;"></i>
+            </div>
+            <h2 style="font-size: 28px; font-weight: 800; color: var(--gray-900); margin-bottom: 0.5rem; letter-spacing: -0.5px;">Welcome Back</h2>
+            <p style="color: var(--gray-500); font-size: 15px;">Please enter your details to sign in</p>
+        </div>
+
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+            <div style="background: #fee2e2; border: 1px solid #ef4444; color: #b91c1c; padding: 1rem; border-radius: 12px; margin-bottom: 1.5rem; text-align: center; font-size: 14px; font-weight: 600; animation: shake 0.5s ease-in-out;">
+                <i class="fas fa-exclamation-circle" style="margin-right: 0.5rem;"></i>
+                password or email wrong
+            </div>
+            {% endif %}
+            
+            {% for field in form %}
+            <div style="margin-bottom: 1.5rem;">
+                <label for="{{ field.id_for_label }}" style="display: block; font-size: 13px; font-weight: 600; color: var(--gray-700); margin-bottom: 0.5rem; margin-left: 4px;">{{ field.label }}</label>
+                <div style="position: relative;">
+                    <input type="{{ field.field.widget.input_type|default:'text' }}" 
+                           name="{{ field.name }}" 
+                           id="{{ field.id_for_label }}" 
+                           class="form-control" 
+                           style="width: 100%; padding: 0.8rem 1rem; border-radius: 12px; border: 1px solid var(--gray-200); background: rgba(249, 250, 251, 0.5); transition: all 0.3s ease; font-size: 15px;"
+                           placeholder="Enter your {{ field.label|lower }}"
+                           required>
+                </div>
+                {% if field.errors %}
+                    {% for error in field.errors %}
+                        <p style="color: var(--danger); font-size: 12px; margin-top: 0.5rem; margin-left: 4px;">{{ error }}</p>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.9rem; border-radius: 12px; font-size: 16px; font-weight: 600; margin-top: 1rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; transition: transform 0.2s ease;">
+                Sign In <i class="fas fa-arrow-right" style="font-size: 14px;"></i>
+            </button>
+        </form>
+
+        <div style="margin-top: 2.5rem; text-align: center; border-top: 1px solid var(--gray-100); padding-top: 1.5rem;">
+            <p style="color: var(--gray-500); font-size: 14px;">
+                Don't have an account? 
+                <a href="{% url 'register' %}" style="color: var(--primary); font-weight: 700; text-decoration: none; margin-left: 4px;">Sign up for free</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<style>
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        75% { transform: translateX(5px); }
+    }
+    
+    .auth-form input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        background: white;
+        outline: none;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3);
+    }
+</style>
+{% endblock %}
